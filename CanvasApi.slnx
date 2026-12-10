@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="CanvasApi.Client.Test/CanvasApi.Client.Test.csproj" />
+  <Project Path="CanvasApi.Client/CanvasApi.Client.csproj" />
+</Solution>

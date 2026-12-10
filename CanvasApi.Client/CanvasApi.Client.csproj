@@ -3,9 +3,9 @@
     <PropertyGroup>
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>disable</Nullable>
-        <LangVersion>13</LangVersion>
+        <LangVersion>14</LangVersion>
         <RuntimeIdentifiers>linux-x64;linux-arm64</RuntimeIdentifiers>
-        <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+        <TargetFramework>net10.0</TargetFramework>
     </PropertyGroup>
     <PropertyGroup>
         <Authors>Bryan M Lenihan</Authors>
@@ -13,7 +13,7 @@
         <PackageIconUrl>https://cdn.tiberhealth.com/assets/TiberLogoImage_1E384B_128Icon.png</PackageIconUrl>
         <Owners>Tiber Health innovations, Inc.</Owners>
         <PackageProjectUrl>https://github.com/tiberhealth/CanvasApi</PackageProjectUrl>
-        <Summary>.Net 7.0 wrapper for the Canvas LMS API</Summary>
+        <Summary>.NET 10 wrapper for the Canvas LMS API</Summary>
         <PackageTags>Canvas LMS Instructure Tiber Health tiberhealth tni</PackageTags>
         <Title>Canvas LMS API Wrapper</Title>
         <Description>.Net Wrapper for Canvas LMS API.</Description>
@@ -29,14 +29,8 @@
         <None Remove="OAuth2\Enums\**"/>
     </ItemGroup>
 
-    <ItemGroup Condition=" '$(TargetFramework)' == 'net8.0' ">
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
-    </ItemGroup>
-    <ItemGroup Condition=" '$(TargetFramework)' == 'net9.0' ">
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.15" />
-    </ItemGroup>
-    <ItemGroup Condition=" '$(TargetFramework)' == 'net10.0' ">
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.7" />
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
     </ItemGroup>
 
     <ItemGroup>
