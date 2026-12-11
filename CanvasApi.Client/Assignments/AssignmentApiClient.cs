@@ -37,6 +37,21 @@ internal class AssignmentApiClient(CanvasApiClient parent) : ApiClientBase(paren
             cancellationToken: cancellationToken
         );
 
+    public async Task<bool> SetPostPolicy(long assignmentId, bool postManually, CancellationToken cancellationToken = default)
+    {
+        const string mutation =
+            "mutation($id: ID!, $postManually: Boolean!) { setAssignmentPostPolicy(input: { assignmentId: $id, postManually: $postManually }) " +
+            "{ postPolicy { postManually } errors { message } } }";
+
+        var data = await this.ApiClient.GraphQlOperation(mutation, new { id = assignmentId.ToString(), postManually }, cancellationToken);
+        var payload = data["setAssignmentPostPolicy"];
+        if (payload?["errors"] is JArray { Count: > 0 } errors)
+            throw new InvalidOperationException($"Canvas refused the posting policy change: {string.Join("; ", errors.Select(e => e["message"]?.ToString()))}");
+
+        return payload?["postPolicy"]?["postManually"]?.Value<bool>()
+               ?? throw new InvalidOperationException("Canvas didn't return the assignment's posting policy.");
+    }
+
     /// <summary>
     /// Wraps the caller's inner-field builder in an <see cref="IAssignmentCreate"/>
     /// so the multipart serializer emits the required <c>assignment[*]</c> prefix

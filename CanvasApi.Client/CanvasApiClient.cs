@@ -246,6 +246,39 @@ public class CanvasApiClient : ICanvasApiClient, IDisposable
         return serializedCollection ?? default(TResult);
     }
 
+    /// <summary>
+    /// Posts a GraphQL query to /api/graphql and returns its "data" object. A GraphQL error comes
+    /// back as HTTP 200 with an "errors" list, so that is thrown as well.
+    /// </summary>
+    internal async Task<JObject> GraphQlOperation(string query, object variables, CancellationToken cancellationToken = default)
+    {
+        const string url = "/api/graphql";
+        var body = JsonConvert.SerializeObject(new { query, variables });
+        using var httpMessage = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = new StringContent(body, Encoding.UTF8, "application/json")
+        };
+
+        HttpResponseMessage result;
+        try
+        {
+            result = await this.Client.SendAsync(httpMessage, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            throw new CanvasTransmissionException($"Canvas Transmission Exception: {ex.Message}. See Inner exception", ex);
+        }
+
+        if (!result.IsSuccessStatusCode) throw result.ToException(url);
+
+        var content = this.Decompress(await result.Content.ReadAsStringAsync(cancellationToken));
+        var response = JObject.Parse(content);
+        if (response["errors"] is JArray { Count: > 0 } errors)
+            throw new CanvasApiException(result, $"Canvas GraphQL error: {string.Join("; ", errors.Select(e => e["message"]?.ToString()))}");
+
+        return response["data"] as JObject ?? new JObject();
+    }
+
     private HttpRequestMessage GenerateHttpRequest(HttpMethod method, string url) => this.GenerateHttpRequest<object>(method, url, null);
 
     private HttpRequestMessage GenerateHttpRequest<TBody>(HttpMethod method, string url, TBody body)

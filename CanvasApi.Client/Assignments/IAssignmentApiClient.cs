@@ -35,4 +35,13 @@ public interface IAssignmentApiClient
     ///     PUT /api/v1/courses/:course_id/assignments/:id
     /// </summary>
     Task<IAssignment> Edit(long courseId, long assignmentId, Action<IAssignmentNewEdit> assignment, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Sets whether the assignment hides grades until they're released (manual posting) or
+    /// shows them as soon as they're entered. The REST API ignores post_manually, so this uses
+    /// the GraphQL setAssignmentPostPolicy mutation. Changing the policy doesn't post or hide
+    /// grades already entered.
+    /// </summary>
+    /// <returns>The assignment's posting policy as Canvas reports it after the change.</returns>
+    Task<bool> SetPostPolicy(long assignmentId, bool postManually, CancellationToken cancellationToken = default);
 }
